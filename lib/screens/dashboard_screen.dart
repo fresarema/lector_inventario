@@ -2,10 +2,23 @@ import 'package:flutter/material.dart';
 import 'metro_screen.dart';
 
 // Panel de control
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   final String sucursal;
 
   const DashboardScreen({super.key, required this.sucursal});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final TextEditingController _metroController = TextEditingController();
+
+  @override
+  void dispose() {
+    _metroController.dispose(); // Limpia el controlador al salir
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +43,7 @@ class DashboardScreen extends StatelessWidget {
             )
           ],
           bottom: const TabBar(
-            labelColor: Colors.blue, // Color de pestaña activa
+            labelColor: Colors.blue, 
             unselectedLabelColor: Colors.grey,
             indicatorColor: Colors.blue,
             tabs: [
@@ -75,7 +88,7 @@ class DashboardScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Sucursal: $sucursal',
+                                    'Sucursal: ${widget.sucursal}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
@@ -104,6 +117,7 @@ class DashboardScreen extends StatelessWidget {
                       
                       // Input de Metro
                       TextFormField(
+                        controller: _metroController, 
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           prefixIcon: const Icon(Icons.numbers, color: Colors.blue),
@@ -127,6 +141,20 @@ class DashboardScreen extends StatelessWidget {
                           ),
                         ),
                         onPressed: () {
+                          // Verifica que el campo no esté vacío
+                          if (_metroController.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Por favor, ingresa un número de metro.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return; // Detiene la ejecución si está vacío
+                          }
+
+                          // Captura el metro dinámico
+                          final metroIngresado = _metroController.text.trim();
+
                           // Mostrar diálogo de confirmación
                           showDialog(
                             context: context,
@@ -142,7 +170,8 @@ class DashboardScreen extends StatelessWidget {
                                     Text('¿Iniciar Inventario?'),
                                   ],
                                 ),
-                                content: const Text('¿Está seguro de comenzar el conteo libre en el Metro N° 1000?'),
+                                // Muestra el número dinámico en el modal
+                                content: Text('¿Está seguro de comenzar el conteo libre en el Metro N° $metroIngresado?'),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(context),
@@ -161,7 +190,8 @@ class DashboardScreen extends StatelessWidget {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => const MetroScreen(numeroMetro: '1000'),
+                                          // Pasa numero a la pantalla
+                                          builder: (context) => MetroScreen(numeroMetro: metroIngresado),
                                         ),
                                       );
                                     },
@@ -185,7 +215,7 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
             
-            // Vista 2: Inventario Cíclico (Vacía por ahora)
+            // Vista 2: Inventario Cíclico
             const Center(
               child: Text('Pantalla de Inventario Cíclico en construcción'),
             ),
@@ -195,5 +225,3 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 }
-
-
